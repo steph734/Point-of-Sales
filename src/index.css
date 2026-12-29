@@ -1,0 +1,34 @@
+:root {
+  --ink: #15211c;
+  --muted: #55605b;
+  --green: #106b47;
+  --line: #c9cfcc;
+  --heading: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+
+  font-family: 'Figtree Variable', system-ui, sans-serif;
+  line-height: 20px;
+  color: var(--ink);
+  background: #fff;
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}

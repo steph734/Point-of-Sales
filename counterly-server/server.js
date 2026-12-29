@@ -3,6 +3,7 @@ const cors = require('cors');
 const { Pool } = require('pg');
 const bcrypt = require('bcrypt');
 require('dotenv').config();
+const { createToken, publicUser, requireUser } = require('./auth');
 
 const app = express();
 app.use(cors());
@@ -53,17 +54,14 @@ app.post('/api/login', async (req, res) => {
     const match = await bcrypt.compare(password, user.password_hash);
     if (!match) return res.status(401).json({ error: 'Invalid email or password' });
 
-    res.json({
-      id: user.id,
-      fullName: user.full_name,
-      email: user.email,
-      branchId: user.branch_id,
-      role: user.role,
-    });
+    res.json({ ...publicUser(user), token: createToken(user.id) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
+
+// 4. Who is signed in, with their current role from the users table
+app.get('/api/me', requireUser(pool), (req, res) => res.json(req.user));
 
 app.listen(process.env.PORT, () => {
   console.log(`Backend running on http://localhost:${process.env.PORT}`);

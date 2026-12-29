@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { ApiError, getBranches, logIn, signUp, type Branch } from './api.ts'
 import { LogoMark, ShieldIcon } from './icons.tsx'
 import PasswordField from './PasswordField.tsx'
+import { saveUser } from './session.ts'
 import Showcase from './Showcase.tsx'
 import { useFitToHeight } from './useFitToHeight.ts'
 import './auth.css'
@@ -142,8 +143,10 @@ function AuthForm({ mode }: { mode: Mode }) {
         setNotice({ type: 'success', text: 'Account created. You can sign in now.' })
       } else {
         const user = await logIn({ email, password })
-        form.reset()
-        setNotice({ type: 'success', text: `Signed in. Welcome, ${user.fullName}!` })
+        if (!user.token) throw new ApiError('Restart the server to finish the sign-in update.')
+        saveUser(user, data.has('remember'))
+        // App sends each role to its own home page.
+        window.location.hash = '#/home'
       }
     } catch (error) {
       const message = error instanceof ApiError ? error.message : 'Something went wrong.'
